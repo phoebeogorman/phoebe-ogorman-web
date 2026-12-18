@@ -17,6 +17,7 @@
  */
 import type { Locale } from "../i18n/translations";
 import { newsletter, t } from "../i18n/translations";
+import { GA_MEASUREMENT_ID } from "../config/analytics";
 
 interface Props {
   locale: Locale;
@@ -113,6 +114,33 @@ const strings = t(locale);
     }
   });
 </script>
+
+{/* Counts sign-up attempts, not confirmed subscriptions: double opt-in
+    confirmations only show in MailerLite. It is a separate listener so the
+    form's own script stays untouched, and it is only rendered when analytics
+    is configured. `window.gtag` exists only while consent is granted (see
+    Analytics.astro), so without consent this does nothing. Only the form id
+    and the page language are sent, never the address. The beacon transport
+    lets the hit survive a navigation. `site_language` rather than `language`
+    because gtag reserves `language` for the user's browser language. */}
+{GA_MEASUREMENT_ID && (
+  <script is:inline define:vars={{ formId: "mailerlite-2637449", siteLanguage: locale }}>
+    document.addEventListener(
+      "submit",
+      function (event) {
+        var form = event.target;
+        if (!form || !form.matches || !form.matches("[data-newsletter-form]")) return;
+        if (typeof window.gtag !== "function" || !form.checkValidity()) return;
+        window.gtag("event", "generate_lead", {
+          form_id: formId,
+          site_language: siteLanguage,
+          transport_type: "beacon",
+        });
+      },
+      true
+    );
+  </script>
+)}
 
 <style>
   .newsletter-heading {

@@ -1,0 +1,490 @@
+---
+/**
+ * Consent banner and consent-gated Google Analytics 4 loader.
+ *
+ * Nothing here talks to Google until the visitor clicks Accept: there is no
+ * static gtag.js <script> tag, the script is injected from JavaScript only
+ * once consent is `granted`. The choice lives in localStorage under
+ * `analytics-consent` (`granted` / `denied`). A grant counts only with positive
+ * evidence: that value AND the first-party cookie `analytics-consent-revoked=0`,
+ * written only by the Accept click (Reject / Cookie settings write `1`).
+ * Missing or `1` cookie with a stored grant, no choice, or unreadable storage
+ * shows the banner and loads nothing; a stored denial loads nothing.
+ * See docs/consent-analytics-loading.md.
+ *
+ * `window.gtag` exists only while consent is granted, so other scripts (see
+ * NewsletterForm.astro) can send events with a plain `typeof window.gtag`
+ * check and never need to know about consent themselves.
+ *
+ * With an empty GA_MEASUREMENT_ID this component renders nothing.
+ */
+import type { Locale } from "../i18n/translations";
+import { t } from "../i18n/translations";
+import { GA_MEASUREMENT_ID, PRIVACY_POLICY_URL } from "../config/analytics";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const strings = t(locale);
+const privacyPolicyUrl = PRIVACY_POLICY_URL[locale];
+---
+
+{
+  GA_MEASUREMENT_ID && (
+    <>
+      <div
+        class="consent"
+        role="region"
+        aria-label={strings.consent_label}
+        data-consent-banner
+        hidden
+      >
+        <p class="consent-text">
+          {strings.consent_text}
+          {privacyPolicyUrl && (
+            <>
+              {" "}
+              <a class="consent-link" href={privacyPolicyUrl}>
+                {strings.consent_learn_more}
+              </a>
+            </>
+          )}
+        </p>
+        <div class="consent-actions">
+          <button type="button" class="consent-button" data-consent-choice="granted">
+            {strings.consent_accept}
+          </button>
+          <button type="button" class="consent-button" data-consent-choice="denied">
+            {strings.consent_reject}
+          </button>
+        </div>
+      </div>
+
+      <script is:inline define:vars={{ measurementId: GA_MEASUREMENT_ID }}>
+        (function () {
+          var KEY = "analytics-consent";
+          var DISABLE_FLAG = "ga-disable-" + measurementId;
+          var SCRIPT_URL =
+            "https://www.googletagmanager.com/gtag/js?id=" +
+            encodeURIComponent(measurementId);
+          /* A failed load is retried only when the visitor accepts again (or
+             another tab reports acceptance), never on a timer, and at most
+             MAX_ATTEMPTS times per page view. A load that is merely slow is
+             never retried: it is still the one request in flight. */
+          var MAX_ATTEMPTS = 3;
+          var MAX_PENDING = 20;
+          var banner = document.querySelector("[data-consent-banner]");
+          var wanted = false; /* consent is granted right now, in this page */
+          var state = "idle"; /* idle | loading | loaded | failed */
+          var jsStarted = false; /* js was handed to dataLayer */
+          var configured = false; /* config was handed to dataLayer */
+          var attempts = 0;
+          var pending = []; /* gtag() calls made while the script is loading */
+          var lastTrigger = null;
+          var channel = null;
+
+          try {
+            if (typeof BroadcastChannel === "function") {
+              channel = new BroadcastChannel(KEY);
+            }
+          } catch (error) {
+            channel = null;
+          }
+
+          /* Positive evidence of an explicit Accept. A grant is valid only when
+             localStorage holds `granted` AND the first-party cookie below is
+             `0`. Only the Accept click writes `0`; Reject and Cookie settings
+             write `1`. Nothing else ever writes this cookie, least of all
+             start-up or a read. Absent, `1` or unreadable means no consent. */
+          var MARK = "analytics-consent-revoked";
+          /* Revocation barrier. Set when this tab revokes (Reject, Cookie settings) or
+             hears a remote denial / withdrawal. While set, every remote `granted`
+             (message or storage event) is ignored, whatever the evidence reads.
+             Only a successful Accept clicked in THIS tab clears it. */
+          var revocationBarrier = false;
+          var SENDER = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+          function cookieHas(pair) {
+            try {
+              return document.cookie.split(";").some(function (part) {
+                return part.trim() === pair;
+              });
+            } catch (error) {
+              return false;
+            }
+          }
+          /* Writes the marker and reads it back. False if it did not stick. */
+          function writeMark(value) {
+            try {
+              document.cookie =
+                MARK + "=" + value + "; path=/; max-age=31536000; SameSite=Lax";
+            } catch (error) {
+              return false;
+            }
+            return cookieHas(MARK + "=" + value);
+          }
+          /* "granted" (both markers present), "denied", null (no valid choice:
+             ask) or undefined when localStorage cannot be read. */
+          function readStored() {
+            try {
+              var value = localStorage.getItem(KEY);
+              if (value === "granted") {
+                return cookieHas(MARK + "=0") && !cookieHas(MARK + "=1") ? "granted" : null;
+              }
+              return value === "denied" ? "denied" : null;
+            } catch (error) {
+              return undefined;
+            }
+          }
+          /* Writes (or removes) the choice and reads it back. */
+          function writeChoice(value) {
+            try {
+              if (value) localStorage.setItem(KEY, value);
+              else localStorage.removeItem(KEY);
+              return localStorage.getItem(KEY) === (value || null);
+            } catch (error) {
+              return false;
+            }
+          }
+
+          /* Messages carry only the announced choice. They never grant by
+             themselves: a receiver re-reads the evidence. */
+          function broadcast(value) {
+            try {
+              if (channel) {
+                channel.postMessage({ choice: value || "none", sender: SENDER });
+              }
+            } catch (error) {
+              /* Other tabs fall back on the storage event. */
+            }
+          }
+
+          function dl() {
+            window.dataLayer.push(arguments);
+          }
+
+          /* Public gtag(). This component hands no commands to dataLayer
+             until the script has loaded and the evidence of consent is
+             re-read, synchronously, and is still positive. */
+          function gtagFn() {
+            if (!verifyActiveEvidence()) return;
+            if (configured) dl.apply(null, arguments);
+            else if (state === "loading" && pending.length < MAX_PENDING) {
+              pending.push(arguments);
+            }
+          }
+
+          /* Hands js + config (and any pending calls) to the loaded script.
+             Runs at most once per page: re-accepting never sends a second
+             page_view. Evidence is re-read before each hand-over. */
+          function init() {
+            if (configured || state !== "loaded" || !verifyActiveEvidence()) return;
+            window.dataLayer = window.dataLayer || [];
+            if (!jsStarted) {
+              jsStarted = true;
+              dl("js", new Date());
+            }
+            if (!verifyActiveEvidence()) return;
+            configured = true;
+            dl("config", measurementId, {
+              allow_google_signals: false,
+              allow_ad_personalization_signals: false,
+            });
+            var queued = pending;
+            pending = [];
+            for (var i = 0; i < queued.length; i++) {
+              if (!verifyActiveEvidence()) return;
+              window.dataLayer.push(queued[i]);
+            }
+          }
+
+          function startLoad() {
+            if (attempts >= MAX_ATTEMPTS) return;
+            attempts += 1;
+            state = "loading";
+            var script = document.createElement("script");
+            script.async = true;
+            script.src = SCRIPT_URL;
+            script.onload = function () {
+              state = "loaded";
+              init(); /* does nothing if consent was revoked meanwhile */
+            };
+            script.onerror = function () {
+              state = "failed";
+              pending = [];
+              script.remove();
+            };
+            document.head.appendChild(script);
+          }
+
+          function enable() {
+            window[DISABLE_FLAG] = false;
+            wanted = true;
+            window.gtag = gtagFn;
+            if (state === "idle" || state === "failed") startLoad();
+            else if (state === "loaded") init();
+            /* While "loading" the one request in flight is reused. */
+          }
+
+          /* Best effort: only cookies visible to JavaScript on the domains tried. */
+          function expireGaCookies() {
+            try {
+              var host = location.hostname;
+              var parts = host.split(".");
+              var domains = ["", host, "." + host];
+              if (parts.length > 2) domains.push("." + parts.slice(-2).join("."));
+              document.cookie.split(";").forEach(function (cookie) {
+                var name = cookie.split("=")[0].trim();
+                if (name.indexOf("_ga") !== 0) return;
+                domains.forEach(function (domain) {
+                  document.cookie =
+                    name +
+                    "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/" +
+                    (domain ? "; domain=" + domain : "");
+                });
+              });
+            } catch (error) {
+              /* Cookies are not accessible: nothing to delete. */
+            }
+          }
+
+          /* Drops everything not yet handed over. A script request already
+             sent cannot be reliably cancelled and may still run on arrival;
+             no component-owned pending commands are handed to it. */
+          function disable() {
+            wanted = false;
+            pending = [];
+            window[DISABLE_FLAG] = true;
+            window.gtag = undefined;
+            expireGaCookies();
+          }
+
+          function showBanner(moveFocus) {
+            banner.hidden = false;
+            if (moveFocus) {
+              var first = banner.querySelector("button");
+              if (first) first.focus();
+            }
+          }
+
+          function hideBanner() {
+            banner.hidden = true;
+            if (lastTrigger && document.contains(lastTrigger)) lastTrigger.focus();
+            lastTrigger = null;
+          }
+
+          /* value: "granted", "denied" or null (no choice: ask again). */
+          function applyChoice(value) {
+            if (value === "granted") {
+              if (!wanted) enable();
+              hideBanner();
+            } else if (value === "denied") {
+              disable();
+              hideBanner();
+            } else {
+              disable();
+              showBanner(false);
+            }
+          }
+
+          /* Accept is granted only if BOTH markers were written and read back.
+             The cookie goes first so that a tab hearing the storage write
+             already finds it. On any failure nothing is granted and the marker
+             is put back to `1` (best effort). */
+          function accept() {
+            var ok = writeMark("0") && writeChoice("granted") && readStored() === "granted";
+            if (!ok) {
+              markRevoked();
+              applyChoice(null); /* not granted: the notice stays */
+              return;
+            }
+            revocationBarrier = false;
+            broadcast("granted");
+            applyChoice("granted");
+          }
+          function expireMark() {
+            try {
+              document.cookie = MARK + "=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
+            } catch (error) {
+              /* Persistence is best effort. */
+            }
+          }
+          function markRevoked() {
+            if (!writeMark("1")) expireMark();
+          }
+          /* Independent best-effort writes: if all fail, a later load can
+             restore old positive evidence. See the documented limitation. */
+          function persistRevocation(choice) {
+            var marked = writeMark("1");
+            if (!writeChoice(choice) && choice) writeChoice(null);
+            if (!marked) expireMark();
+          }
+          function reject() {
+            revocationBarrier = true;
+            persistRevocation("denied");
+            broadcast("denied");
+            applyChoice("denied");
+          }
+          function choose(value) {
+            if (value === "granted") accept();
+            else reject();
+          }
+          /* Remote denial, withdrawal, or no longer positive evidence turns
+             this tab off, raises the barrier, and shows the notice again. */
+          function revokeRemotely() {
+            revocationBarrier = true;
+            applyChoice(null);
+          }
+          /* Check synchronously before handing any command to the script. */
+          function verifyActiveEvidence() {
+            if (!wanted) return false;
+            if (revocationBarrier || readStored() !== "granted") {
+              revokeRemotely();
+              return false;
+            }
+            return true;
+          }
+          function checkActiveEvidence() {
+            if (wanted) verifyActiveEvidence();
+          }
+          window.addEventListener("pageshow", checkActiveEvidence);
+          window.addEventListener("focus", checkActiveEvidence);
+          document.addEventListener("visibilitychange", function () {
+            if (document.visibilityState === "visible") checkActiveEvidence();
+          });
+          /* Re-reads the evidence when a notification announces a grant; it
+             never trusts what the notification claims. Valid evidence is
+             followed unless the barrier is up. A stored denial is a denial. Any
+             other reading (no valid choice, or unreadable storage) cannot be
+             verified: an active tab turns off and asks again (when in doubt,
+             send nothing); an inactive tab has nothing to take away. */
+          function followEvidence() {
+            var current = readStored();
+            if (current === "granted") {
+              if (!revocationBarrier) applyChoice("granted");
+            } else if (current === "denied") {
+              revokeRemotely();
+            } else if (wanted) {
+              revokeRemotely();
+            }
+          }
+          function followMessage(data) {
+            if (data.sender === SENDER) return;
+            if (data.choice === "granted") followEvidence();
+            else revokeRemotely();
+          }
+          window.addEventListener("storage", function (event) {
+            if (event.key !== KEY && event.key !== null) return;
+            try {
+              if (event.storageArea && event.storageArea !== localStorage) return;
+            } catch (error) {
+              if (wanted) revokeRemotely(); /* cannot verify: turn off */
+              return;
+            }
+            /* Only `granted` can be positive, and even that is re-read. Any
+               other new value (denied, removed, cleared, anything else) is not. */
+            if (event.newValue === "granted") followEvidence();
+            else revokeRemotely();
+          });
+
+          if (channel) {
+            channel.onmessage = function (event) {
+              var data = event && event.data;
+              if (!data || (data.choice !== "granted" && data.choice !== "denied" && data.choice !== "none")) return;
+              followMessage(data);
+            };
+          }
+
+          document.addEventListener("click", function (event) {
+            var target = event.target instanceof Element ? event.target : null;
+            if (!target) return;
+
+            var choice = target.closest("[data-consent-choice]");
+            if (choice) {
+              choose(choice.getAttribute("data-consent-choice"));
+              return;
+            }
+
+            var settings = target.closest("[data-cookie-settings]");
+            if (settings) {
+              lastTrigger = settings;
+              revocationBarrier = true;
+              persistRevocation(null);
+              broadcast(null);
+              disable();
+              showBanner(true);
+            }
+          });
+
+          /* Start-up: Google is loaded only on positive evidence. Anything
+             else (no choice, unreadable storage, missing or `1` cookie) asks. */
+          var stored = readStored();
+          if (stored === "granted") enable();
+          else if (stored === "denied") disable();
+          else {
+            disable();
+            showBanner(false);
+          }
+        })();
+      </script>
+    </>
+  )
+}
+
+<style>
+.consent {
+  position: fixed;
+  z-index: 50;
+  left: var(--container-pad);
+  right: var(--container-pad);
+  bottom: 1rem;
+  max-width: 30rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 1rem 1.25rem;
+  background: var(--background);
+  color: var(--text-primary);
+  border: 1px solid var(--text-primary);
+}
+
+.consent[hidden] {
+  display: none;
+}
+
+.consent-text {
+  font-size: 0.8125rem;
+  line-height: 1.4em;
+  color: var(--text-secondary);
+}
+
+.consent-link {
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--text-primary);
+}
+
+.consent-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* Accept and Reject share one style on purpose: neither is nudged. */
+.consent-button {
+  flex: 1;
+  padding: 0.625rem 1rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: var(--background);
+  border: 1px solid var(--text-primary);
+  border-radius: 0;
+  cursor: pointer;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.consent-button:hover {
+  opacity: 0.55;
+}
+</style>

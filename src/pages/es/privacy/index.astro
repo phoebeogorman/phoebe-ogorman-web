@@ -1,0 +1,220 @@
+---
+/**
+ * Privacy and cookie policy (Spanish).
+ * English version: /privacy/. The text is a plain translation of it.
+ */
+import Layout from "../../../layouts/Layout.astro";
+import PageShell from "../../../components/PageShell.astro";
+import PolicyArticle from "../../../components/PolicyArticle.astro";
+import { t } from "../../../i18n/translations";
+
+const locale = "es" as const;
+const strings = t(locale);
+---
+
+<Layout
+  locale={locale}
+  canonicalPath="/es/privacy/"
+  englishPath="/privacy/"
+  spanishPath="/es/privacy/"
+  title={strings.privacy_meta_title}
+  description={strings.privacy_meta_description}
+>
+  <PageShell locale={locale} alternateHref="/privacy/" policyPage>
+    <PolicyArticle>
+      <h1 id="policy-heading">Política de privacidad y cookies - phoebeogorman.com</h1>
+
+      <p>Última actualización: 17 de diciembre de 2026.</p>
+
+      <h2>1. Quiénes somos</h2>
+
+      <p>
+        Este sitio web, phoebeogorman.com, está gestionado por Phoebe Alice O’Gorman, comerciante individual (que opera como The Sewing Studio) («nosotros», «nos»).<br />
+        Número de empresa: no aplicable (comerciante individual).<br />
+        Dirección: Eaves House Farm, Waddington Road, West Bradford, Clitheroe BB7 3JF.<br />
+        Contacto para consultas sobre privacidad: <a href="mailto:info@phoebeogorman.com">info@phoebeogorman.com</a>.
+      </p>
+
+      <h2>2. Qué cubre esta política</h2>
+
+      <p>Esta política explica qué información personal recogemos a través de este sitio web, por qué, y qué opciones tienes. Seguimos la legislación de protección de datos del Reino Unido (UK GDPR y la Data Protection Act 2018) y el Reglamento sobre Privacidad y Comunicaciones Electrónicas (Privacy and Electronic Communications Regulations, PECR). También respetamos el RGPD de la UE para los visitantes de la Unión Europea.</p>
+
+      <h2>3. Qué recogemos y por qué</h2>
+
+      <h3>3.1 Suscripción a la newsletter</h3>
+
+      <ul>
+        <li><strong>Qué:</strong> tu dirección de correo electrónico, y la fecha y hora en que te suscribiste.</li>
+        <li><strong>Por qué:</strong> para enviarte novedades sobre el trabajo y las colecciones de Phoebe O'Gorman, solo si lo solicitas.</li>
+        <li><strong>Base jurídica:</strong> tu consentimiento.</li>
+        <li><strong>Cómo:</strong> introduces tu dirección de correo electrónico en el formulario para solicitar el boletín. MailerLite gestiona la suscripción.</li>
+        <li><strong>Quién lo gestiona:</strong> MailerLite (nuestro proveedor de newsletter). Véase la sección 6.</li>
+        <li><strong>Darse de baja:</strong> cada correo incluye un enlace para darte de baja. También puedes escribirnos a <a href="mailto:info@phoebeogorman.com">info@phoebeogorman.com</a>.</li>
+      </ul>
+
+      <h3>3.2 Analítica web (solo si aceptas)</h3>
+
+      <ul>
+        <li><strong>Qué:</strong> cómo usan el sitio los visitantes: páginas vistas, ubicación aproximada (a nivel de país o ciudad), tipo de dispositivo y de navegador, cómo llegaste, y si pulsaste el botón de suscripción a la newsletter. No enviamos tu dirección de correo electrónico a la analítica.</li>
+        <li><strong>Por qué:</strong> para entender cuántas personas visitan el sitio y para mejorarlo.</li>
+        <li><strong>Base jurídica:</strong> tu consentimiento. La analítica solo se inicia después de que pulses Aceptar en el banner de cookies.</li>
+        <li><strong>Quién lo gestiona:</strong> Google Analytics 4 (Google). Véanse las secciones 5 y 6.</li>
+      </ul>
+
+      <h3>3.3 Correos que nos envías</h3>
+
+      <p>Si nos escribes (por ejemplo, a las direcciones que figuran en el sitio web), usamos tu correo electrónico y lo que nos cuentes para responderte. Lo conservamos hasta 2 años después de nuestro último contacto contigo.</p>
+
+      <p>Si nos envías un mensaje por WhatsApp, usamos tu número de teléfono y lo que escribas para responderte, y conservamos la conversación hasta 2 años después de nuestro último contacto contigo.</p>
+
+      <h2>4. Cookies y tecnologías similares</h2>
+
+      <h3>4.1 Lo que usamos</h3>
+
+      <div class="policy-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Quién</th>
+              <th>Finalidad</th>
+              <th>Duración</th>
+              <th>Requiere tu consentimiento</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>analytics-consent (almacenamiento local, no es una cookie)</td>
+              <td>Este sitio web</td>
+              <td>Recuerda tu elección sobre las cookies</td>
+              <td>Hasta que lo borres o cambies tu elección</td>
+              <td>No (solo guarda tu elección)</td>
+            </tr>
+            <tr>
+              <td>analytics-consent-revoked (cookie)</td>
+              <td>Este sitio web</td>
+              <td>Registra si aceptaste (0) o retiraste (1) tu elección sobre analítica. La analítica solo se activa si esta cookie y tu elección guardada indican que aceptaste</td>
+              <td>1 año</td>
+              <td>No (solo almacena tu elección)</td>
+            </tr>
+            <tr>
+              <td>phoebe-ogorman-locale (almacenamiento local, no es una cookie)</td>
+              <td>Este sitio web</td>
+              <td>Recuerda el idioma que elegiste o que sugirió tu navegador</td>
+              <td>Hasta que lo borres</td>
+              <td>No (estrictamente necesario para que el sitio se muestre en tu idioma)</td>
+            </tr>
+            <tr>
+              <td>_ga</td>
+              <td>Google Analytics</td>
+              <td>Distingue a unos visitantes de otros</td>
+              <td>Hasta 2 años</td>
+              <td>Sí</td>
+            </tr>
+            <tr>
+              <td>_ga_GJG1CC9MED</td>
+              <td>Google Analytics</td>
+              <td>Mantiene el estado de la sesión</td>
+              <td>Hasta 2 años</td>
+              <td>Sí</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Las duraciones de las cookies son las predeterminadas de Google.</p>
+
+      <h3>4.2 Tu elección</h3>
+
+      <ul>
+        <li>No se carga nada de Google hasta que pulses <strong>Aceptar</strong> en el banner de cookies. La aceptación solo surte efecto si tu navegador nos deja guardar tu elección; si no, la analítica sigue desactivada y el aviso sigue visible.</li>
+        <li>Si pulsas <strong>Rechazar</strong> o abres <strong>Ajustes de cookies</strong>, el sitio web desactiva Google Analytics en esa página e intenta eliminar las cookies de analítica. También intenta avisar a las demás pestañas abiertas de este sitio en el mismo navegador; es posible que esas pestañas no reciban el cambio de inmediato o que no lo reciban. Un rechazo hecho en una pestaña también puede desactivar la analítica en otra donde aceptaste después, y tendrías que volver a aceptar. El script de Google puede seguir cargado hasta que recargues; las solicitudes ya enviadas o en curso no se pueden retirar.</li>
+        <li>Si tu navegador nos impide guardar tu rechazo, es posible que no podamos recordarlo entre visitas. Si habías aceptado antes, la analítica podría volver a activarse la próxima vez que abras el sitio web.</li>
+        <li>Antes de enviar un evento de analítica, y cuando vuelves a una pestaña, el sitio web comprueba de nuevo que tu elección sigue guardada. Si tu navegador ha borrado la cookie o tu elección guardada, la analítica se desactiva en esa página y el aviso de cookies vuelve a aparecer. Una página abierta sin actividad puede no notar un borrado hasta la siguiente comprobación.</li>
+        <li>Puedes cambiar de opinión en cualquier momento con el enlace <strong>Ajustes de cookies</strong> que aparece al final de cada página.</li>
+        <li>Nuestro sitio web indica a Google Analytics que no use las señales de Google ni las funciones de personalización de anuncios. No usamos cookies publicitarias.</li>
+      </ul>
+
+      <h2>5. Configuración de Google Analytics</h2>
+
+      <ul>
+        <li>Conservación de datos en Google Analytics: 14 meses.</li>
+        <li>Nuestro sitio web indica a Google Analytics que no use las señales de Google ni la personalización de anuncios.</li>
+        <li>No vinculamos la analítica con tu nombre ni con tu correo electrónico.</li>
+      </ul>
+
+      <h2>6. Quién más ve tu información</h2>
+
+      <div class="policy-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Proveedor</th>
+              <th>Para qué</th>
+              <th>Dónde puede tratarse</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>MailerLite</td>
+              <td>Correos de la newsletter y lista de suscripciones</td>
+              <td>MailerLite puede tratar datos fuera del Reino Unido. Consulta su propia política de privacidad</td>
+            </tr>
+            <tr>
+              <td>Proveedor de correo electrónico</td>
+              <td>Nuestro servicio de correo electrónico (el buzón info@phoebeogorman.com)</td>
+              <td>Nuestro proveedor de correo electrónico puede tratar datos fuera del Reino Unido y de la UE. Consulta su propia política de privacidad</td>
+            </tr>
+            <tr>
+              <td>WhatsApp</td>
+              <td>Mensajes que nos envías por WhatsApp</td>
+              <td>WhatsApp puede tratar datos fuera del Reino Unido</td>
+            </tr>
+            <tr>
+              <td>Google (Analytics)</td>
+              <td>Estadísticas del sitio web, solo si aceptas</td>
+              <td>Google puede tratar datos fuera del Reino Unido y de la UE, incluido Estados Unidos</td>
+            </tr>
+            <tr>
+              <td>GitHub (alojamiento)</td>
+              <td>Alojamiento de los archivos del sitio web</td>
+              <td>GitHub registra las direcciones IP de los visitantes por motivos de seguridad. GitHub puede tratar datos en Estados Unidos y en otros países</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>No vendemos tu información personal.</p>
+
+      <h2>7. Transferencias fuera del Reino Unido y de la UE</h2>
+
+      <p>Algunos de los proveedores anteriores (Google, GitHub, WhatsApp, MailerLite y nuestro proveedor de correo electrónico) pueden tratar datos en países como Estados Unidos. Esta política todavía no indica la garantía concreta que se aplica a cada proveedor; consulta la política de privacidad de cada uno. Puedes contactarnos, con los datos de la sección 1, para cualquier pregunta sobre estas transferencias.</p>
+
+      <h2>8. Cuánto tiempo conservamos la información</h2>
+
+      <ul>
+        <li>Datos de la newsletter: hasta que te des de baja. Después, tu dirección permanece en MailerLite marcada como dada de baja, para que no volvamos a escribirte, hasta que nos pidas que la eliminemos por completo. Cuando lo pides, la eliminamos.</li>
+        <li>Datos de analítica: 14 meses, según lo configurado en Google Analytics.</li>
+        <li>Correos y mensajes de WhatsApp que nos envías: hasta 2 años después de nuestro último contacto contigo.</li>
+      </ul>
+
+      <h2>9. Tus derechos</h2>
+
+      <p>Puedes pedirnos: ver qué datos tenemos sobre ti, corregirlos, eliminarlos, limitar su uso, trasladarlos a otro servicio, o dejar de usarlos. Puedes retirar tu consentimiento en cualquier momento (para la newsletter, usa el enlace para darte de baja; para la analítica, usa Ajustes de cookies).</p>
+
+      <p>Para ejercer un derecho, escribe a <a href="mailto:info@phoebeogorman.com">info@phoebeogorman.com</a>.</p>
+
+      <h2>10. Reclamaciones</h2>
+
+      <p>Puedes presentar una reclamación ante la Information Commissioner's Office (ICO) del Reino Unido: <a href="https://ico.org.uk" rel="noopener noreferrer">ico.org.uk</a>. Si estás en la Unión Europea, también puedes ponerte en contacto con tu autoridad local de protección de datos. Agradeceríamos la oportunidad de ayudarte primero.</p>
+
+      <h2>11. Cambios en esta política</h2>
+
+      <p>Podemos actualizar esta política. La fecha que figura al principio indica la versión más reciente.</p>
+
+      <h2>12. Contacto</h2>
+
+      <p>Phoebe Alice O’Gorman, Eaves House Farm, Waddington Road, West Bradford, Clitheroe BB7 3JF, <a href="mailto:info@phoebeogorman.com">info@phoebeogorman.com</a>.</p>
+    </PolicyArticle>
+  </PageShell>
+</Layout>

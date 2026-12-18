@@ -4,6 +4,7 @@
  * JSON-LD, font preloads and the locale persistence script.
  */
 import "../styles/global.css";
+import Analytics from "../components/Analytics.astro";
 import type { Locale } from "../i18n/translations";
 import { alternateLocale, t } from "../i18n/translations";
 
@@ -18,6 +19,8 @@ interface Props {
   description?: string;
   /** Keeps utility pages, such as the newsletter confirmation, out of search. */
   noindex?: boolean;
+  /** Explicit robots directive, e.g. "noindex". Takes precedence over `noindex`. */
+  robots?: string;
 }
 
 const {
@@ -28,6 +31,7 @@ const {
   title,
   description,
   noindex = false,
+  robots,
 } = Astro.props;
 
 const strings = t(locale);
@@ -89,7 +93,11 @@ const jsonLd = {
     <meta name="description" content={pageDescription} />
     <link rel="canonical" href={canonicalUrl} />
 
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {robots ? (
+      <meta name="robots" content={robots} />
+    ) : (
+      noindex && <meta name="robots" content="noindex, nofollow" />
+    )}
 
     <link rel="alternate" hreflang="en" href={englishUrl} />
     <link rel="alternate" hreflang="es" href={spanishUrl} />
@@ -175,5 +183,6 @@ const jsonLd = {
   <body>
     <a class="skip-link" href="#main-content">{strings.skip_to_content}</a>
     <slot />
+    <Analytics locale={locale} />
   </body>
 </html>

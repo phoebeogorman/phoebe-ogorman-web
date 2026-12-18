@@ -10,7 +10,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "check:consent": "node scripts/check-consent.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "4.2.1",

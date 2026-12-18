@@ -1,14 +1,16 @@
 ---
 import NewsletterForm from "./NewsletterForm.astro";
 import type { Locale } from "../i18n/translations";
-import { contact, t } from "../i18n/translations";
+import { contact, localePrivacyPath, t } from "../i18n/translations";
+import { GA_MEASUREMENT_ID } from "../config/analytics";
 
 interface Props {
   locale: Locale;
   alternateHref: string;
+  policyPage?: boolean;
 }
 
-const { locale, alternateHref } = Astro.props;
+const { locale, alternateHref, policyPage = false } = Astro.props;
 const strings = t(locale);
 const year = new Date().getFullYear();
 
@@ -22,7 +24,7 @@ const switcherHref = `${alternateHref}?lang=${altLocale}`;
       fills exactly the first viewport, whatever the header's rendered
       height turns out to be: flexbox distributes the space, no fixed or
       calc()-derived header height to keep in sync. */}
-  <div class="viewport-hero">
+  <div class:list={["viewport-hero", { "policy-header": policyPage }]}>
     <header class="site-header po-container">
       <img
         src="/images/logo-phoebe-ogorman.webp"
@@ -37,30 +39,36 @@ const switcherHref = `${alternateHref}?lang=${altLocale}`;
       </a>
     </header>
 
-    <section class="hero po-container" aria-labelledby="hero-heading">
+    {!policyPage && <section class="hero po-container" aria-labelledby="hero-heading">
       <p class="kicker">{strings.home_kicker}</p>
       <h1 id="hero-heading" class="display-title hero-title">{strings.home_title}</h1>
       <p class="hero-subtitle">{strings.home_subtitle}</p>
       <p class="copy hero-intro">{strings.home_intro}</p>
       <p class="copy hero-intro">{strings.home_intro_secondary}</p>
       <NewsletterForm locale={locale} />
-    </section>
+    </section>}
   </div>
 
-  <main id="main-content" aria-labelledby="hero-heading">
+  <main id="main-content" aria-labelledby={policyPage ? "policy-heading" : "hero-heading"}>
     <slot />
 
-    <section class="retailers po-container" aria-labelledby="retailers-heading">
+    {!policyPage && <section class="retailers po-container" aria-labelledby="retailers-heading">
       <h2 id="retailers-heading" class="retailers-heading">{strings.retailers_heading}</h2>
       <p class="copy">{strings.retailers_body}</p>
       <a href={`mailto:${contact.wholesaleEmail}?subject=Wholesale`} class="footer-link retailers-cta">
         {strings.retailers_cta}
       </a>
-    </section>
+    </section>}
   </main>
 
   <footer class="site-footer po-container">
     <p class="footer-muted">&copy; {year} Phoebe O'Gorman. {strings.footer_rights}</p>
+    <a href={localePrivacyPath(locale)} class="footer-link">{strings.footer_privacy}</a>
+    {GA_MEASUREMENT_ID && (
+      <button type="button" class="footer-muted footer-cookie-settings" data-cookie-settings>
+        {strings.cookie_settings}
+      </button>
+    )}
     <a
       href={contact.instagram}
       class="footer-link"
@@ -85,6 +93,11 @@ const switcherHref = `${alternateHref}?lang=${altLocale}`;
     min-height: 100svh;
     display: flex;
     flex-direction: column;
+  }
+
+
+  .policy-header {
+    min-height: 0;
   }
 
   .site-header {
@@ -189,6 +202,21 @@ const switcherHref = `${alternateHref}?lang=${altLocale}`;
   .footer-muted {
     font-size: 0.875rem;
     color: var(--text-secondary);
+  }
+
+  .footer-cookie-settings {
+    padding: 0 0 2px;
+    font-family: var(--font-sans);
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    cursor: pointer;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .footer-cookie-settings:hover {
+    color: var(--text-primary);
   }
 
   .footer-link {

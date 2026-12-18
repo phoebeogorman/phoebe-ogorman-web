@@ -1,0 +1,89 @@
+---
+/**
+ * Typographic wrapper for the legal policy pages. The policy text itself lives
+ * in the page files; this only styles headings, lists and tables.
+ */
+---
+
+<article class="policy po-container">
+  <slot />
+</article>
+
+<style>
+  .policy {
+    padding-block: clamp(2rem, 6vw, 4rem);
+    max-width: 52rem;
+    margin-inline: 0;
+  }
+
+  .policy :global(h1) {
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    margin-bottom: 1.5rem;
+  }
+
+  .policy :global(h2) {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin-top: 2.5rem;
+    margin-bottom: 0.875rem;
+  }
+
+  .policy :global(h3) {
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    margin-top: 1.75rem;
+    margin-bottom: 0.625rem;
+  }
+
+  .policy :global(p),
+  .policy :global(li) {
+    font-size: 1rem;
+    line-height: 1.5em;
+    color: var(--text-primary);
+  }
+
+  .policy :global(p) {
+    margin-bottom: 0.875rem;
+  }
+
+  .policy :global(ul) {
+    margin: 0 0 0.875rem;
+    padding-left: 1.25rem;
+  }
+
+  .policy :global(li) {
+    margin-bottom: 0.375rem;
+  }
+
+  .policy :global(a) {
+    border-bottom: 1px solid var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .policy :global(.policy-table-wrap) {
+    overflow-x: auto;
+    margin-bottom: 0.875rem;
+  }
+
+  .policy :global(table) {
+    width: 100%;
+    min-width: 40rem;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.4em;
+  }
+
+  .policy :global(th),
+  .policy :global(td) {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--border);
+    overflow-wrap: anywhere;
+  }
+
+  .policy :global(th) {
+    font-weight: 600;
+  }
+</style>

@@ -7,7 +7,8 @@
  * identical ones.
  */
 import type { Locale } from "../i18n/translations";
-import { alternateLocale, contact, t } from "../i18n/translations";
+import { alternateLocale, contact, localePrivacyPath, t } from "../i18n/translations";
+import { GA_MEASUREMENT_ID } from "../config/analytics";
 
 interface Props {
   locale: Locale;
@@ -70,6 +71,12 @@ const switcherHref = `${alternateHref}?lang=${altLocale}`;
 
   <footer class="shell-footer po-container">
     <p class="shell-muted">&copy; {year} Phoebe O'Gorman. {strings.footer_rights}</p>
+    <a href={localePrivacyPath(locale)} class="shell-link">{strings.footer_privacy}</a>
+    {GA_MEASUREMENT_ID && (
+      <button type="button" class="shell-muted shell-cookie-settings" data-cookie-settings>
+        {strings.cookie_settings}
+      </button>
+    )}
     <a
       href={contact.instagram}
       class="shell-link"
@@ -173,6 +180,21 @@ const switcherHref = `${alternateHref}?lang=${altLocale}`;
   .shell-muted {
     font-size: 0.875rem;
     color: var(--text-secondary);
+  }
+
+  .shell-cookie-settings {
+    padding: 0 0 2px;
+    font-family: var(--font-sans);
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    cursor: pointer;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .shell-cookie-settings:hover {
+    color: var(--text-primary);
   }
 
   @media (max-width: 560px) {

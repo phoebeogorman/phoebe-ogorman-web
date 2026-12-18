@@ -20,6 +20,10 @@ export interface Translations {
   store_meta_title: string;
   store_meta_description: string;
 
+  // Privacy and cookie policy
+  privacy_meta_title: string;
+  privacy_meta_description: string;
+
   // Shared
   skip_to_content: string;
   logo_alt: string;
@@ -71,6 +75,15 @@ export interface Translations {
 
   // Footer
   footer_rights: string;
+  footer_privacy: string;
+
+  // Analytics consent
+  consent_label: string;
+  consent_text: string;
+  consent_accept: string;
+  consent_reject: string;
+  consent_learn_more: string;
+  cookie_settings: string;
 
   // Language switcher
   language_switch_label: string;
@@ -110,6 +123,10 @@ export const translations: Record<Locale, Translations> = {
     store_meta_title: "Store — Phoebe O'Gorman",
     store_meta_description:
       "The Phoebe O'Gorman store is opening soon.",
+
+    privacy_meta_title: "Privacy and Cookie Policy — Phoebe O'Gorman",
+    privacy_meta_description:
+      "Privacy and cookie policy for phoebeogorman.com.",
 
     skip_to_content: "Skip to content",
     logo_alt: "Phoebe O'Gorman",
@@ -159,6 +176,15 @@ export const translations: Record<Locale, Translations> = {
     newsletter_error_generic: "Something went wrong. Please try again.",
 
     footer_rights: "All rights reserved.",
+    footer_privacy: "Privacy and cookies",
+
+    consent_label: "Cookie consent",
+    consent_text:
+      "We use Google Analytics cookies to count visits and newsletter sign-up attempts. They are only set if you accept.",
+    consent_accept: "Accept",
+    consent_reject: "Reject",
+    consent_learn_more: "Learn more",
+    cookie_settings: "Cookie settings",
 
     language_switch_label: "Cambiar a español",
     language_switch_text: "ES",
@@ -170,6 +196,10 @@ export const translations: Record<Locale, Translations> = {
       "Phoebe O'Gorman es una firma de moda independiente basada en el diseño meditado, la artesanía de calidad y la construcción cuidadosa de cada prenda. Una nueva colección está en desarrollo.",
     store_meta_title: "Tienda — Phoebe O'Gorman",
     store_meta_description: "La tienda de Phoebe O'Gorman abrirá pronto.",
+
+    privacy_meta_title: "Política de privacidad y cookies — Phoebe O'Gorman",
+    privacy_meta_description:
+      "Política de privacidad y cookies de phoebeogorman.com.",
 
     skip_to_content: "Saltar al contenido",
     logo_alt: "Phoebe O'Gorman",
@@ -219,6 +249,15 @@ export const translations: Record<Locale, Translations> = {
     newsletter_error_generic: "Algo ha salido mal. Inténtalo de nuevo.",
 
     footer_rights: "Todos los derechos reservados.",
+    footer_privacy: "Privacidad y cookies",
+
+    consent_label: "Consentimiento de cookies",
+    consent_text:
+      "Usamos cookies de Google Analytics para contar las visitas y los intentos de suscripción a la newsletter. Solo se activan si aceptas.",
+    consent_accept: "Aceptar",
+    consent_reject: "Rechazar",
+    consent_learn_more: "Más información",
+    cookie_settings: "Ajustes de cookies",
 
     language_switch_label: "Switch to English",
     language_switch_text: "EN",
@@ -246,6 +285,11 @@ export function localeHomePath(locale: Locale): string {
 /** "/store/" for the default locale, "/es/store/" otherwise. */
 export function localeStorePath(locale: Locale): string {
   return `${localePrefix(locale)}/store/`;
+}
+
+/** "/privacy/" for the default locale, "/es/privacy/" otherwise. */
+export function localePrivacyPath(locale: Locale): string {
+  return `${localePrefix(locale)}/privacy/`;
 }
 
 /**
